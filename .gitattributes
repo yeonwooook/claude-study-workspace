@@ -1,0 +1,2 @@
+# Build-output PDFs are binary: no text diff, no whitespace check, no line-ending conversion.
+*.pdf binary

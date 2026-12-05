@@ -1,0 +1,158 @@
+% sample_drill.tex -- problem-bank drill sample template
+% Template of the /drill skill (.claude/skills/drill/assets/). FILE-COPY it for every new drill TeX;
+% edit content only (\fancyhead[L], \graphicspath, body).
+%
+% LEAN FORMAT (user ruling 2026-07-26): the rendered PDF
+% contains ONLY problem + workspace pages -- no title block, no meta/instructions prose,
+% no solution pages, no answer key, no evidence-log pages. Intended solutions + evidence
+% lineage live as % comments next to each problem (Claude reads the .tex; the user reads
+% the PDF and solves 1:1 with the tutor). \sol/\ans remain defined for legacy drills only.
+%
+% Build: python .claude/skills/drill/scripts/build_pdf.py <file.tex> -- xelatex -no-pdf, then
+%        miktex-dvipdfmx retried until exit 0 AND the PDF ends with %%EOF (works around the
+%        intermittent dvipdfmx CIDFontType2 crash; references/build.md).
+%
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,top=18mm,bottom=18mm,left=18mm,right=18mm]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{needspace}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}% default graph/plot tool for solution figures (references/format.md §8); pulls in TikZ.
+%% Figures: name the file only (\includegraphics{p247_fig1.jpg}). build_pdf.py hands xelatex the
+%% subject's fig/ (or --fig-dir / --texinputs) through TEXINPUTS, so no absolute \graphicspath
+%% is needed and the build works in any checkout (2026-09-07). Missing figures are
+%% reported before the build starts.
+
+% -- Fonts --------------------------------------------------
+% Body/headers/math = Latin Modern: real bold/italic, and NO CID-TrueType embedding,
+% so it never hits the dvipdfmx CIDFontType2 ToUnicode crash (references/build.md §2).
+% Korean in drills = only the allowlisted exam terms -> wrap each in \kw{...} so the
+% sole CJK embedding is Source Han Serif KR for those few terms. Do NOT set H2MJSM as
+% \setmainfont in a drill (it embeds many CID subsets and crashes intermittently).
+\setmainfont{Latin Modern Roman}
+\newfontfamily\kfont{SourceHanSerifKR-Regular.otf}% file in _claude/fonts/ (not included in this public copy:
+%   install Source Han Serif KR yourself and put the .otf there); build_pdf.py supplies
+%   the folder through OPENTYPEFONTS -- no [Path=...] and no personal absolute path
+\newcommand{\kw}[1]{{\kfont #1}}% Korean exam terms only; static CFF OTF -> CIDFontType0 (no dvipdfmx crash), e.g. \kw{충돌 선도}
+% Verbatim Korean ORIGINALS (기출 / slide / textbook 연습문제) -> define \ko at BODY level
+% (like \src), wrap each span: \newcommand{\ko}[1]{{\kfont #1}}. Wrapping is REQUIRED as a
+% font mechanism (Latin Modern has no Hangul glyphs -- un-wrapped Korean renders blank);
+% synthesized/variant problems with no Korean original stay English.
+% See references/format.md > Output Language. Body-level keeps the template-lock clean.
+\newcommand{\dash}{\textendash}%  text-mode only -- do NOT use inside $...$
+\newcommand{\Dash}{\textemdash}% text-mode only -- do NOT use inside $...$
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+% -- Layout ------------------------------------------------
+\linespread{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\headheight}{14pt}
+
+% -- Header ------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+%% Modify below to match subject and topic
+\fancyhead[L]{\small Thermodynamics -- Entropy Change Practice (sample sheet)}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% -- Commands ----------------------------------------------
+%  \prob{number}{problem text}  -- problem header + body
+%  Each problem after the first starts on a new page.
+%  Also stores the number in \probnum so \sol can reference it on the solution page.
+\newif\iffirstprob\firstprobtrue
+\newcommand{\probnum}{}
+\newcommand{\prob}[2]{%
+  \iffirstprob\firstprobfalse\else\clearpage\fi
+  \renewcommand{\probnum}{#1}%
+  \noindent{\bfseries\large Problem #1}\par\vspace{2mm}%
+  \noindent #2\par}
+
+%  \workspace{mm}  -- hand-solve area (top rule + "Workspace" label, open bottom)
+\newcommand{\workspace}[1]{%
+  \par\vspace{3mm}%
+  \noindent\textcolor{black!50}{\rule{\linewidth}{0.3pt}}%
+  \par\vspace{1mm}%
+  \noindent{\small\color{black!40} Workspace}%
+  \vspace{#1mm}\par}
+
+%  \sol  -- LEGACY ONLY (pre-2026-07-26 drills): rendered solution pages are banned by the
+%  lean-format ruling above; new drills put solutions in % comments and never call \sol.
+\newcommand{\sol}{%
+  \clearpage
+  \noindent{\bfseries\large Solution to Problem \probnum}\par\vspace{2mm}%
+  \noindent\rule{\linewidth}{0.5pt}\par\vspace{2mm}}
+
+%  \ans{content}  -- final answer box (math-robust: works in text, $...$, and \[...\];
+%  content is typeset in math mode, so use \text{...} for units inside it)
+\newcommand{\ans}[1]{\ensuremath{\;\boxed{#1}\;}}
+
+% ==========================================================
+\begin{document}
+
+% -- NO title block (lean ruling 2026-07-26): the \fancyhead[L] line above is the drill's
+%    only rendered meta. Page 1 starts directly with Problem 1.
+% ==========================================================
+%  Below are 2 sample problems. In the actual drill, fill in all problems.
+%  Per problem: \prob + \workspace{0} (fills the rest of the page; the next \prob
+%  issues the \clearpage). Solution + evidence lineage go in % comments ONLY.
+% ==========================================================
+
+\prob{1}{%
+Air is modelled as an ideal gas with constant specific heats
+$c_p = 1.005$ kJ/kg$\cdot$K, $c_v = 0.718$ kJ/kg$\cdot$K and $R = 0.287$ kJ/kg$\cdot$K.
+Determine the change in specific entropy for each process, in kJ/kg$\cdot$K.
+In each case, sketch the process by hand on a $T$--$s$ diagram.
+\begin{enumerate}[label=(\alph*),leftmargin=8mm,topsep=2pt,itemsep=1pt]
+\item heating at constant pressure from $T_1 = 300$ K to $T_2 = 450$ K
+\item isothermal compression at $T = 350$ K from $p_1 = 100$ kPa to $p_2 = 400$ kPa
+\item from $T_1 = 300$ K, $p_1 = 100$ kPa \;to\; $T_2 = 600$ K, $p_2 = 500$ kPa
+\item cooling in a rigid tank from $T_1 = 500$ K to $T_2 = 400$ K
+\end{enumerate}}
+
+\workspace{0}
+
+% -- SOLUTION (Claude-internal, never rendered) -------------
+% Evidence: lineage code + source (e.g. (2) <textbook> P<n> verbatim). This sample: original.
+% Common prep: ds = cp ln(T2/T1) - R ln(p2/p1) = cv ln(T2/T1) + R ln(v2/v1)
+% (a) dp = 0 -> ds = 1.005 ln 1.5 = 1.005(0.4055) = 0.4075 kJ/kg.K
+% (b) dT = 0 -> ds = -0.287 ln 4 = -0.287(1.3863) = -0.3979 kJ/kg.K
+% (c) ds = 1.005 ln 2 - 0.287 ln 5 = 0.6966 - 0.4619 = 0.2347 kJ/kg.K
+% (d) dv = 0 -> ds = 0.718 ln 0.8 = 0.718(-0.2231) = -0.1602 kJ/kg.K
+% ----------------------------------------------------------
+
+\prob{2}{%
+A $2$ kg copper block ($c = 0.385$ kJ/kg$\cdot$K) at $400$ K is dropped into
+$10$ kg of liquid water ($c = 4.18$ kJ/kg$\cdot$K) at $300$ K in a rigid, well-insulated
+container. Treat both as incompressible with constant specific heats.
+\begin{enumerate}[label=(\alph*),leftmargin=8mm,topsep=2pt,itemsep=1pt]
+\item the final equilibrium temperature, in K
+\item the entropy change of the copper block, in kJ/K
+\item the entropy change of the water, in kJ/K
+\item the entropy generated in the process, in kJ/K, and what its sign tells you
+\end{enumerate}}
+
+\workspace{0}
+
+% -- SOLUTION (Claude-internal, never rendered) -------------
+% (a) 2(0.385)(400 - T) = 10(4.18)(T - 300) -> 0.77(400 - T) = 41.8(T - 300)
+%     -> 42.57 T = 12848 -> T = 301.81 K
+% (b) dS_Cu = 0.77 ln(301.81/400) = 0.77(-0.28167) = -0.2169 kJ/K
+% (c) dS_w  = 41.8 ln(301.81/300) = 41.8(0.006012) = 0.2513 kJ/K
+% (d) S_gen = dS_Cu + dS_w = 0.0344 kJ/K > 0 -> irreversible (heat transfer across a finite dT)
+% ----------------------------------------------------------
+
+% ==========================================================
+%  Below: further problems follow the same pattern
+% ==========================================================
+
+\end{document}

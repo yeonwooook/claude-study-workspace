@@ -1,0 +1,120 @@
+# === OS / Editor ===
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
+
+# === Claude Code internal config ===
+# `.claude/*` (not `.claude/`) so the negation below can reach inside the dir:
+# git does not descend into a fully-ignored directory, so a `!` exception under
+# `.claude/` would be dead with the directory form. settings.local.json stays ignored,
+# and so do the task worktrees under .claude/worktrees/.
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+!.claude/agents/
+!.claude/output-styles/
+# Mods (plugin folders under .claude/skills/): the type files the engine writes into a plugin
+# folder it loads.
+.claude/skills/*/.claude-plugin/types/
+.claude/skills/*/tsconfig.json
+
+# === Secrets ===
+*.key
+credentials.json
+service-account*.json
+
+# === Non-semester folders ===
+# archive/ = previous-term storage, local-only by default. `archive/*` ignores each term folder
+# wholesale; a term that keeps its Claude-managed tree (memory + sources + build-output PDFs) in
+# git is re-included with its own `!archive/<term>/` line plus a copy of the per-subject split
+# and the build-output re-includes below, with `2-*` replaced by `archive/<term>` (Term Lifecycle >
+# Term-end checklist step 3). Re-including needs the parent un-ignored first, hence archive/*.
+archive/*
+
+
+# The drill build's font (Source Han Serif KR) is installed by each user and not redistributed.
+_claude/fonts/
+
+
+# === Per-subject: local-only heavy folders ===
+# 2-*/ covers every term folder of year 2 (2-1 spring, 2-S summer, 2-2 fall, ...); a new year
+# prefix (3-*) gets the same lines (Term Lifecycle > Term-start checklist step 4).
+2-*/*/slides/
+2-*/*/lms/
+2-*/*/textbook/
+2-*/*/hw/
+2-*/*/hw*/
+2-*/*/fig/
+2-*/*/calculator/
+2-*/*/ref/
+# notes/* (not notes/) so the build-output PDF re-include below can reach inside — same
+# reason as `.claude/*` at the top:
+2-*/*/notes/*
+
+# === Binary files ===
+*.pdf
+*.tns
+*.hex
+*.docx
+*.pptx
+*.zip
+*.m4a
+*.mp3
+*.mp4
+*.wav
+*.rar
+*.html
+
+# === LaTeX build artifacts ===
+*.aux
+*.log
+*.synctex.gz
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.tex
+
+# === Drill TeX source exceptions (source of truth, tracked) ===
+!2-*/*/_claude/passages/**/*.tex
+!2-*/*/_claude/drills/**/*.tex
+# primer sources (study-method step-0 artifacts; PDF outputs re-included below):
+!2-*/*/_claude/primers/**/*.tex
+# studymaps: .typ single sources are tracked by default (no *.typ ban).
+# notes/ = a per-professor notes PDF format (only in the subjects that use it):
+# the .tex sources under _claude/notes/ are tracked like drill sources; the PDFs at the
+# subject-root notes/ are build outputs, re-included below:
+!2-*/*/_claude/notes/**/*.tex
+
+# === Build-output PDF exceptions ===
+# A PDF built from a tracked source lands in the subject-root output folder and is committed
+# with that source on the task branch (_claude/guides/git_guide.md);
+# every other PDF stays under the *.pdf ban above. Top-level files only: the build script
+# writes flat output, and the `notes/*` rules above ignore nested directories anyway.
+!2-*/*/drills/*.pdf
+!2-*/*/passages/*.pdf
+!2-*/*/notes/*.pdf
+!2-*/*/primers/*.pdf
+!2-*/*/studymaps/*.pdf
+!2-*/*/examsets/*.pdf
+
+# === Template exceptions ===
+# the /drill skill's drill template:
+!.claude/skills/drill/assets/*.tex
+
+# === Python cache ===
+__pycache__/
+*.pyc
+
+# === Build output folders ===
+**/build/
+# build-N / _build* variants (e.g. drill builds under _claude/drills/src):
+# re-ignored here so the `!..._claude/**/*.tex` exceptions above cannot pull
+# build-copied .tex into tracking.
+**/build[0-9]*/
+**/_build*/
+
+# LaTeX build intermediates
+*.xdv
